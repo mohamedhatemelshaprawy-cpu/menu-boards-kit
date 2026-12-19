@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حزمة لوحات المنيو — Menu Board Kit</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+
+  <header class="top">
+    <div class="top__brand">
+      <span class="top__mark">✦</span>
+      <div>
+        <h1>حزمة لوحات المنيو للشاشات</h1>
+        <p>Menu Board Kit — قالبان × ٨ نسخ لكل قالب (اتجاه × لغة × إطار)</p>
+      </div>
+    </div>
+    <div class="top__meta">
+      <span class="pill">HTML / CSS / JS</span>
+      <span class="pill">بدون مكتبات</span>
+      <span class="pill">RTL + LTR</span>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <aside class="panel" aria-label="إعدادات المعاينة">
+      <h2 class="panel__title">المعاينة</h2>
+
+      <div class="field">
+        <span class="field__label">القالب</span>
+        <div class="seg" data-group="t">
+          <button type="button" class="seg__btn is-on" data-val="noir">نوار — ليلي</button>
+          <button type="button" class="seg__btn" data-val="sage">سيج — نهاري</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">اللغة</span>
+        <div class="seg" data-group="lang">
+          <button type="button" class="seg__btn is-on" data-val="ar">عربي (RTL)</button>
+          <button type="button" class="seg__btn" data-val="en">English (LTR)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">الاتجاه</span>
+        <div class="seg" data-group="orient">
+          <button type="button" class="seg__btn is-on" data-val="landscape">عرضي 16:9</button>
+          <button type="button" class="seg__btn" data-val="portrait">طولي 9:16</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field__label">إطار الأصناف</span>
+        <div class="seg" data-group="cards">
+          <button type="button" class="seg__btn is-on" data-val="framed">بإطار</button>
+          <button type="button" class="seg__btn" data-val="plain">بدون إطار</button>
+        </div>
+      </div>
+
+      <div class="panel__actions">
+        <a id="openLink" class="btn btn--primary" href="board.html" target="_blank" rel="noopener">فتح اللوحة في نافذة جديدة</a>
+        <a id="fullLink" class="btn" href="board.html" target="_blank" rel="noopener">ملء الشاشة (للتلفاز)</a>
+      </div>
+
+      <p class="hint">
+        للعرض على التلفاز: افتح رابط اللوحة ثم اضغط <strong>F11</strong> لملء الشاشة.
+        لتغيير المحتوى: عدّل ملف <code>menu-data.js</code> فقط.
+      </p>
+    </aside>
+
+    <section class="stage" id="stage" data-orient="landscape">
+      <div class="frame" id="frame">
+        <iframe id="preview" src="board.html?t=noir&lang=ar&orient=landscape&cards=framed"
+                title="معاينة اللوحة" loading="eager"></iframe>
+      </div>
+      <p class="stage__caption" id="caption">نوار · عربي · عرضي · بإطار</p>
+    </section>
+
+  </main>
+
+  <section class="variants" aria-label="كل النسخ">
+    <h2>كل النسخ جاهزة للمعاينة</h2>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer class="foot">
+    <p>حزمة قوالب لوحات منيو للشاشات — كود نظيف بدون مكتبات خارجية، متجاوب مع أي مقاس شاشة، ودعم كامل للعربية والإنجليزية.</p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var state = { t: "noir", lang: "ar", orient: "landscape", cards: "framed" };
+      var preview = document.getElementById("preview");
+      var stage = document.getElementById("stage");
+      var caption = document.getElementById("caption");
+      var openLink = document.getElementById("openLink");
+      var fullLink = document.getElementById("fullLink");
+
+      var names = {
+        t: { noir: "نوار", sage: "سيج" },
+        lang: { ar: "عربي", en: "English" },
+        orient: { landscape: "عرضي", portrait: "طولي" },
+        cards: { framed: "بإطار", plain: "بدون إطار" }
+      };
+
+      function url(extra) {
+        var s = extra || state;
+        return "board.html?t=" + s.t + "&lang=" + s.lang + "&orient=" + s.orient + "&cards=" + s.cards;
+      }
+
+      function render() {
+        var u = url();
+        preview.src = u;
+        openLink.href = u;
+        fullLink.href = u;
+        stage.setAttribute("data-orient", state.orient);
+        caption.textContent = names.t[state.t] + " · " + names.lang[state.lang] + " · " +
+          names.orient[state.orient] + " · " + names.cards[state.cards];
+      }
+
+      document.querySelectorAll(".seg").forEach(function (group) {
+        var key = group.getAttribute("data-group");
+        group.addEventListener("click", function (event) {
+          var btn = event.target.closest(".seg__btn");
+          if (!btn) { return; }
+          group.querySelectorAll(".seg__btn").forEach(function (b) { b.classList.remove("is-on"); });
+          btn.classList.add("is-on");
+          state[key] = btn.getAttribute("data-val");
+          render();
+        });
+      });
+
+      /* شبكة كل النسخ */
+      var grid = document.getElementById("grid");
+      ["noir", "sage"].forEach(function (tpl) {
+        ["ar", "en"].forEach(function (lg) {
+          ["landscape", "portrait"].forEach(function (or) {
+            ["framed", "plain"].forEach(function (cd) {
+              var item = { t: tpl, lang: lg, orient: or, cards: cd };
+              var card = document.createElement("a");
+              card.className = "card";
+              card.href = url(item);
+              card.target = "_blank";
+              card.rel = "noopener";
+              card.innerHTML =
+                '<span class="card__thumb" data-orient="' + or + '"><span class="card__mini">' +
+                names.t[tpl] + "</span></span>" +
+                '<span class="card__meta">' + names.t[tpl] + " · " + names.lang[lg] + " · " +
+                names.orient[or] + " · " + names.cards[cd] + "</span>";
+              grid.appendChild(card);
+            });
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
